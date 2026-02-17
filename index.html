@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bulk Link Deduplicator</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    textarea { width: 100%; height: 200px; margin: 10px 0; }
+    button { padding: 10px 20px; margin-bottom: 20px; cursor: pointer; }
+    .output { background: #f4f4f4; padding: 10px; border-radius: 6px; }
+    .duplicates { background: #fff0f0; padding: 10px; border-radius: 6px; }
+    .duplicates li { color: red; }
+  </style>
+</head>
+<body>
+  <h2>Bulk Link Deduplicator</h2>
+  <p>Paste your links (one per line):</p>
+  <textarea id="inputLinks" placeholder="Paste links here..."></textarea>
+  <br>
+  <button onclick="processLinks()">Process Links</button>
+
+  <h3>✅ Unique Links</h3>
+  <textarea id="outputLinks" class="output" readonly></textarea>
+
+  <h3>❌ Duplicate Links Found</h3>
+  <ul id="duplicateList" class="duplicates"></ul>
+
+  <script>
+    function processLinks() {
+      let input = document.getElementById("inputLinks").value.trim();
+      if (!input) {
+        alert("Please paste some links first.");
+        return;
+      }
+
+      let links = input.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+
+      // Find uniques
+      let unique = [...new Set(links)];
+      document.getElementById("outputLinks").value = unique.join("\n");
+
+      // Find duplicates
+      let seen = new Set();
+      let duplicates = new Set();
+      for (let link of links) {
+        if (seen.has(link)) {
+          duplicates.add(link);
+        } else {
+          seen.add(link);
+        }
+      }
+
+      // Show duplicates in red list
+      let dupList = document.getElementById("duplicateList");
+      dupList.innerHTML = "";
+      if (duplicates.size > 0) {
+        duplicates.forEach(d => {
+          let li = document.createElement("li");
+          li.textContent = d;
+          dupList.appendChild(li);
+        });
+      } else {
+        dupList.innerHTML = "<li style='color:green'>No duplicates found 🎉</li>";
+      }
+    }
+  </script>
+</body>
+</html>
